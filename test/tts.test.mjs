@@ -2,73 +2,90 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { tts } from "../main.js";
-import { resolveVoice } from "../voices.js";
+import { resolveVoice, VOICES } from "../voices.js";
 
 const readJSON = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const manifest = readJSON("../manggo.plugin.json");
 const speech = manifest.services.find(({ kind }) => kind === "speech");
+const autoLanguage = speech.config.find(({ key }) => key === "autoLanguage");
 
-// Manggo's client language selector uses these tags. Older hosts can also
-// supply the underscored locale codes in the manifest.
-const clientLanguages = {
-  "zh-Hans": ["zh-CN", "voiceZhCN"],
-  "zh-Hant": ["zh-TW", "voiceZhTW"],
-  en: ["en-US", "voiceEnUS"],
-  ja: ["ja-JP", "voiceJaJP"],
-  ko: ["ko-KR", "voiceKoKR"],
-  de: ["de-DE", "voiceDeDE"],
-  fr: ["fr-FR", "voiceFrFR"],
-  es: ["es-ES", "voiceEsES"],
-  it: ["it-IT", "voiceItIT"],
-  "pt-BR": ["pt-BR", "voicePtBR"],
-  "pt-PT": ["pt-PT", "voicePtPT"],
-  ru: ["ru-RU", "voiceRuRU"],
-  uk: ["uk-UA", "voiceUkUA"],
-  vi: ["vi-VN", "voiceViVN"],
-};
+test("every Edge locale has a default voice and a manifest entry", () => {
+  const locales = Object.keys(VOICES);
+  assert.equal(locales.length, 142);
 
-test("all and only Manggo client languages have locale mappings and voice settings", () => {
-  const autoLanguage = speech.config.find(({ key }) => key === "autoLanguage");
-  assert.equal(autoLanguage.default, "auto");
-  const languageMap = { auto: "auto" };
-  for (const [tag, [locale, key]] of Object.entries(clientLanguages)) {
-    const hostLocale = locale.replaceAll("-", "_");
-    languageMap[hostLocale] = locale;
-    const field = speech.config.find((field) => field.key === key);
-    const expected = { locale, name: field.default.slice(locale.length + 1) };
-    assert.deepEqual(resolveVoice(tag, "test"), expected, tag);
-    assert.deepEqual(resolveVoice(hostLocale.toUpperCase(), "test"), expected, hostLocale);
-    assert.deepEqual(resolveVoice("auto", "test", { autoLanguage: locale }), expected);
-    assert.ok(field.options.some(({ value }) => value === field.default));
-    for (const { value } of field.options) {
-      assert.ok(value.startsWith(`${locale}-`), value);
-      assert.deepEqual(resolveVoice(tag, "test", { [key]: value }), {
-        locale, name: value.slice(locale.length + 1),
-      });
-    }
+  for (const [locale, full] of Object.entries(VOICES)) {
+    assert.ok(full.startsWith(`${locale}-`), `${locale} 的音色不属于该语区：${full}`);
+    assert.deepEqual(resolveVoice(locale, "test"), {
+      locale,
+      name: full.slice(locale.length + 1),
+    });
   }
-  assert.deepEqual(speech.language, languageMap);
-  assert.deepEqual(autoLanguage.options.map(({ value }) => value).sort(), Object.values(languageMap).sort());
-  for (const language of ["ar-SA", "fr-CA", "zh-HK", "en-GB", "constructor"]) {
-    assert.throws(() => resolveVoice(language, "test"), /不支持语言/, language);
+
+  const declared = Object.entries(speech.language)
+    .filter(([key]) => key !== "auto")
+    .map(([, value]) => value);
+  assert.equal(declared.length + 1, autoLanguage.options.length);
+  for (const tag of declared) {
+    const { locale } = resolveVoice(tag, "test");
+    assert.ok(VOICES[locale], `${tag} 归一后没有对应语区`);
+  }
+  assert.deepEqual(
+    autoLanguage.options.map(({ value }) => value).sort(),
+    Object.values(speech.language).sort(),
+  );
+});
+
+test("normalizes Manggo language tags, bare languages and script subtags", () => {
+  for (const [tag, locale] of [
+    ["zh-Hans", "zh-CN"],
+    ["zh_Hant", "zh-TW"],
+    ["cmn-Hans", "zh-CN"],
+    ["yue-Hant", "zh-HK"],
+    ["zh-HK", "zh-HK"],
+    ["en", "en-US"],
+    ["en-GB", "en-GB"],
+    ["en-MY", "en-SG"],
+    ["en-IL", "en-GB"],
+    ["pt", "pt-BR"],
+    ["pt-PT", "pt-PT"],
+    ["es-BR", "es-ES"],
+    ["it-CH", "it-IT"],
+    ["ar", "ar-SA"],
+    ["ar-Arab", "ar-SA"],
+    ["sr-Cyrl", "sr-RS"],
+    ["fil", "fil-PH"],
+    ["sw", "sw-KE"],
+    ["ID", "id-ID"],
+  ]) {
+    assert.equal(resolveVoice(tag, "test").locale, locale, tag);
+  }
+
+  for (const tag of ["as-IN", "xx-YY", "constructor", "__proto__"]) {
+    assert.throws(() => resolveVoice(tag, "test"), /不支持语言/, tag);
   }
 });
 
-test("preserves the previous defaults and saved voice preferences", () => {
+test("keeps the previous defaults and saved per-language voice preferences", () => {
   for (const [tag, key, fallback, saved] of [
     ["zh-Hans", "voiceZhCN", "XiaoxiaoNeural", "zh-CN-YunxiNeural"],
     ["zh-Hant", "voiceZhTW", "HsiaoChenNeural", "zh-TW-YunJheNeural"],
     ["en", "voiceEnUS", "JennyNeural", "en-US-AriaNeural"],
     ["ja", "voiceJaJP", "NanamiNeural", "ja-JP-KeitaNeural"],
     ["ko", "voiceKoKR", "SunHiNeural", "ko-KR-InJoonNeural"],
+    ["pt-BR", "voicePtBR", "FranciscaNeural", "pt-BR-ThalitaNeural"],
   ]) {
-    const field = speech.config.find((field) => field.key === key);
-    assert.equal(resolveVoice(tag, "test").name, fallback);
-    assert.ok(field.options.some(({ value }) => value === saved));
+    assert.equal(resolveVoice(tag, "test").name, fallback, tag);
     const { locale, name } = resolveVoice(tag, "test", { [key]: saved });
-    assert.equal(`${locale}-${name}`, saved);
-    assert.equal(resolveVoice(tag, "test", { [key]: "de-DE-TanjaNeural" }).name, fallback);
+    assert.equal(`${locale}-${name}`, saved, key);
+    assert.equal(resolveVoice(tag, "test", { [key]: "de-DE-TanjaNeural" }).name, fallback, key);
   }
+});
+
+test("config.voice overrides the default and rejects mismatched voices", () => {
+  assert.equal(resolveVoice("zh-Hans", "test", { voice: "zh-CN-YunxiNeural" }).name, "YunxiNeural");
+  assert.equal(resolveVoice("zh-Hans", "test", { voice: "YunxiNeural" }).name, "YunxiNeural");
+  assert.equal(resolveVoice("zh-Hans", "test", { voice: "de-DE-TanjaNeural" }).name, "XiaoxiaoNeural");
+  assert.equal(resolveVoice("zh-Hans", "test", { voice: "   " }).name, "XiaoxiaoNeural");
 });
 
 test("chooses a default for untagged text without overriding a supplied locale", () => {
@@ -79,13 +96,20 @@ test("chooses a default for untagged text without overriding a supplied locale",
     ["안녕하세요", "ko-KR"],
     ["Привет", "ru-RU"],
     ["Вітаю", "uk-UA"],
+    ["Γειά σου", "el-GR"],
+    ["สวัสดี", "th-TH"],
+    ["مرحبا", "ar-SA"],
+    ["שלום", "he-IL"],
+    ["Selamat pagi, apa kabar?", "id-ID"],
+    ["Olá, obrigado por isso", "pt-BR"],
   ]) {
-    assert.equal(resolveVoice("auto", text).locale, locale);
-    assert.equal(resolveVoice(undefined, text).locale, locale);
+    assert.equal(resolveVoice("auto", text).locale, locale, text);
+    assert.equal(resolveVoice(undefined, text).locale, locale, text);
   }
   assert.equal(resolveVoice("", "Bonjour", { autoLanguage: "fr-FR" }).locale, "fr-FR");
   assert.equal(resolveVoice("pt_PT", "Olá", { autoLanguage: "pt-BR" }).locale, "pt-PT");
   assert.equal(resolveVoice("pt", "Olá").locale, "pt-BR");
+  assert.equal(resolveVoice("auto", "x", { autoLanguage: "auto" }).locale, "en-US");
 });
 
 test("sends the resolved Edge locale and voice in SSML and returns audio", async (t) => {
@@ -110,11 +134,15 @@ test("sends the resolved Edge locale and voice in SSML and returns audio", async
     close() {}
   };
 
-  const audio = await tts("Bonjour & bienvenue", "fr", { config: { voiceFrFR: "fr-FR-HenriNeural" } });
+  const audio = await tts("Bonjour & bienvenue", "fr", { config: { voice: "fr-FR-HenriNeural" } });
   assert.deepEqual(audio, { format: "mp3", bytes: new Uint8Array([255]) });
   assert.match(messages[1], /xml:lang="fr-FR"/);
   assert.match(messages[1], /Microsoft Server Speech Text to Speech Voice \(fr-FR, HenriNeural\)/);
   assert.match(messages[1], /Bonjour &amp; bienvenue/);
+
+  const indonesian = await tts("Selamat pagi", "id-ID", { config: {} });
+  assert.deepEqual(indonesian, { format: "mp3", bytes: new Uint8Array([255]) });
+  assert.match(messages.at(-1), /Microsoft Server Speech Text to Speech Voice \(id-ID, GadisNeural\)/);
 });
 
 test("native update feed references releases of this plugin", () => {
