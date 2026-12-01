@@ -1,8 +1,8 @@
 {
   "manifestVersion": 1,
-  "id": "edge-read-aloud-tts",
-  "name": "Microsoft TTS",
-  "version": "1.2.0",
+  "id": "local.manggo.ms-tts",
+  "name": "Microsoft TTS（多语言）",
+  "version": "1.2.1",
   "description": "使用 Microsoft Edge「大声朗读」在线合成语音，无需 API Key。覆盖 Edge 的 142 个语区，语言下拉与 Manggo 语言目录对齐；可调整语速、音调、音量和 MP3 音质。",
   "author": "Pylogmon",
   "homepage": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support",

@@ -1,10 +1,10 @@
 {
-  "id": "edge-read-aloud-tts",
+  "id": "local.manggo.ms-tts",
   "versions": [
     {
-      "version": "1.2.0",
-      "url": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/download/v1.2.0/manggo-plugin-microsoft-tts.mplugin",
-      "sha256": "c64c25d7ebaaed839cb65e91780e4cd44e1e4810e8594a2b8156689533bd754c",
+      "version": "1.2.1",
+      "url": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/download/v1.2.1/manggo-plugin-microsoft-tts.mplugin",
+      "sha256": "ea7fa994ddadc964871cfe6a5820a17e784ed3fccc3634e22651bb69f224b8cc",
       "requires": {
         "minAppVersion": "1.3.10"
       }
