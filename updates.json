@@ -3,8 +3,8 @@
   "versions": [
     {
       "version": "1.2.0",
-      "url": "https://github.com/OWNER/manggo-plugin-microsoft-tts/releases/download/v1.2.0/manggo-plugin-microsoft-tts.mplugin",
-      "sha256": "26f4642c9e3ed14f01c1119091925f3148a571e04e3266a026d44d01a81034f5",
+      "url": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/download/v1.2.0/manggo-plugin-microsoft-tts.mplugin",
+      "sha256": "c64c25d7ebaaed839cb65e91780e4cd44e1e4810e8594a2b8156689533bd754c",
       "requires": {
         "minAppVersion": "1.3.10"
       }
