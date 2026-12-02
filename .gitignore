@@ -1,2 +1,10 @@
+# 构建产物
 dist/
-.DS_Store
+*.mplugin
+
+# 本地开发与调试文件
+_mock_test.mjs
+_support.json
+
+# 手工备份
+*.bak_*

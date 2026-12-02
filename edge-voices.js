@@ -1,12 +1,3 @@
-/**
- * Edge 语区与发音人解析
- *
- * 语区表取自 Edge 朗读接口的在线音色列表（318 个音色 / 142 个语区）。
- * Manggo 的语言标识（zh-Hans、en、pt-BR 等）统一归一成 Edge 语区；
- * 旧版本按语言保存的发音人字段仍会被读取，升级不会丢用户选择。
- */
-
-// 语区与默认音色。任何一条都可用 config.voice 覆盖。
 const VOICES = {
   "af-ZA": "af-ZA-AdriNeural",
   "am-ET": "am-ET-AmehaNeural",

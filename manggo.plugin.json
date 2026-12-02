@@ -1,18 +1,24 @@
 {
   "manifestVersion": 1,
-  "id": "local.manggo.ms-tts",
-  "name": "Microsoft TTS（多语言）",
-  "version": "1.2.1",
-  "description": "使用 Microsoft Edge「大声朗读」在线合成语音，无需 API Key。覆盖 Edge 的 142 个语区，语言下拉与 Manggo 语言目录对齐；可调整语速、音调、音量和 MP3 音质。",
-  "author": "Pylogmon",
-  "homepage": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support",
-  "updateUrl": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/latest/download/updates.json",
-  "icon": "edge.svg",
+  "id": "local.manggo.cloud-tts",
+  "name": "云端语音合成（Azure / Google / Edge）",
+  "version": "2.1.2",
+  "description": "Azure / Google / Edge 云端语音合成：长文本自动按句分片、429/5xx 重试、错误按类型提示，支持语速、音调、音量与多种输出格式。Edge 部分与独立版本实现一致。",
+  "author": "local",
   "permissions": [
     "network"
   ],
   "requires": {
-    "minAppVersion": "1.3.10"
+    "capabilities": [
+      "runtime.info",
+      "service.validate",
+      "service.errors"
+    ],
+    "platforms": [
+      "windows",
+      "darwin",
+      "linux"
+    ]
   },
   "runtime": {
     "kind": "moejs",
@@ -21,10 +27,493 @@
   },
   "services": [
     {
-      "id": "speech",
+      "id": "azure",
+      "providerId": "local.manggo.cloud-tts.azure",
       "kind": "speech",
-      "displayName": "Microsoft TTS",
-      "entry": "tts",
+      "displayName": "微软 Azure 语音",
+      "icon": "azure.svg",
+      "entry": "ttsAzure",
+      "validate": "validateAzure",
+      "permissions": [
+        "network"
+      ],
+      "language": {
+        "auto": "auto",
+        "zh_Hans": "zh-Hans",
+        "zh_Hant": "zh-Hant",
+        "en_US": "en-US",
+        "ja_JP": "ja-JP",
+        "ko_KR": "ko-KR",
+        "de_DE": "de-DE",
+        "fr_FR": "fr-FR",
+        "es_ES": "es-ES",
+        "it_IT": "it-IT",
+        "pt_BR": "pt-BR",
+        "pt_PT": "pt-PT",
+        "ru_RU": "ru-RU",
+        "vi_VN": "vi-VN",
+        "id_ID": "id-ID",
+        "en_HK": "en-HK",
+        "en_IL": "en-IL",
+        "en_MY": "en-MY",
+        "es_BR": "es-BR",
+        "es_GQ": "es-GQ",
+        "fr_CA": "fr-CA",
+        "hi_IN": "hi-IN",
+        "it_CH": "it-CH",
+        "ar_Arab": "ar-Arab",
+        "th_TH": "th-TH",
+        "tr_TR": "tr-TR"
+      },
+      "config": [
+        {
+          "key": "language",
+          "label": "语言",
+          "control": "select",
+          "default": "auto",
+          "description": "朗读使用的语言（Azure 当前映射了 25 种）。未列出的语言可在「音色」里直接填对应音色名。",
+          "options": [
+            {
+              "label": "自动（跟随 Manggo / 文本识别）",
+              "value": "auto"
+            },
+            {
+              "label": "简体中文（zh-Hans）",
+              "value": "zh-Hans"
+            },
+            {
+              "label": "繁体中文（zh-Hant）",
+              "value": "zh-Hant"
+            },
+            {
+              "label": "英语（en-US）",
+              "value": "en-US"
+            },
+            {
+              "label": "日语（ja-JP）",
+              "value": "ja-JP"
+            },
+            {
+              "label": "韩语（ko-KR）",
+              "value": "ko-KR"
+            },
+            {
+              "label": "德语（de-DE）",
+              "value": "de-DE"
+            },
+            {
+              "label": "法语（fr-FR）",
+              "value": "fr-FR"
+            },
+            {
+              "label": "西班牙语（es-ES）",
+              "value": "es-ES"
+            },
+            {
+              "label": "意大利语（it-IT）",
+              "value": "it-IT"
+            },
+            {
+              "label": "葡萄牙语（巴西）（pt-BR）",
+              "value": "pt-BR"
+            },
+            {
+              "label": "葡萄牙语（葡萄牙）（pt-PT）",
+              "value": "pt-PT"
+            },
+            {
+              "label": "俄语（ru-RU）",
+              "value": "ru-RU"
+            },
+            {
+              "label": "越南语（vi-VN）",
+              "value": "vi-VN"
+            },
+            {
+              "label": "印度尼西亚语（id-ID）",
+              "value": "id-ID"
+            },
+            {
+              "label": "en-HK（en-HK）",
+              "value": "en-HK"
+            },
+            {
+              "label": "en-IL（en-IL）",
+              "value": "en-IL"
+            },
+            {
+              "label": "en-MY（en-MY）",
+              "value": "en-MY"
+            },
+            {
+              "label": "es-BR（es-BR）",
+              "value": "es-BR"
+            },
+            {
+              "label": "es-GQ（es-GQ）",
+              "value": "es-GQ"
+            },
+            {
+              "label": "fr-CA（fr-CA）",
+              "value": "fr-CA"
+            },
+            {
+              "label": "印地语（hi-IN）",
+              "value": "hi-IN"
+            },
+            {
+              "label": "it-CH（it-CH）",
+              "value": "it-CH"
+            },
+            {
+              "label": "阿拉伯语（ar-Arab）",
+              "value": "ar-Arab"
+            },
+            {
+              "label": "泰语（th-TH）",
+              "value": "th-TH"
+            },
+            {
+              "label": "土耳其语（tr-TR）",
+              "value": "tr-TR"
+            }
+          ]
+        },
+        {
+          "key": "apiKey",
+          "label": "订阅密钥",
+          "control": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "Azure 门户 → 语音服务 → 密钥 1",
+          "description": "在 Azure 门户创建「语音服务」资源后，从「密钥和终结点」复制 KEY 1。"
+        },
+        {
+          "key": "region",
+          "label": "区域",
+          "control": "text",
+          "required": true,
+          "default": "eastasia",
+          "placeholder": "eastasia",
+          "description": "Azure 语音资源的区域，如 eastasia、eastus、westeurope、japaneast"
+        },
+        {
+          "key": "voice",
+          "label": "音色",
+          "control": "text",
+          "editable": true,
+          "default": "",
+          "placeholder": "留空 = 按语言自动选择",
+          "description": "留空按语言自动选择。也可填完整音色名，如 zh-CN-XiaoxiaoNeural"
+        },
+        {
+          "key": "style",
+          "label": "说话风格",
+          "control": "select",
+          "default": "",
+          "placeholder": "留空 = 默认；可填 cheerful / sad / angry / newscast 等",
+          "description": "情感风格，仅部分音色支持（如 zh-CN-XiaoxiaoNeural）。留空为普通朗读",
+          "editable": true,
+          "options": [
+            {
+              "label": "默认（无风格）",
+              "value": ""
+            },
+            {
+              "label": "开心 cheerful",
+              "value": "cheerful"
+            },
+            {
+              "label": "悲伤 sad",
+              "value": "sad"
+            },
+            {
+              "label": "生气 angry",
+              "value": "angry"
+            },
+            {
+              "label": "兴奋 excited",
+              "value": "excited"
+            },
+            {
+              "label": "友好 friendly",
+              "value": "friendly"
+            },
+            {
+              "label": "温柔 gentle",
+              "value": "gentle"
+            },
+            {
+              "label": "新闻播报 newscast",
+              "value": "newscast"
+            },
+            {
+              "label": "客服 customerservice",
+              "value": "customerservice"
+            },
+            {
+              "label": "助手 assistant",
+              "value": "assistant"
+            },
+            {
+              "label": "闲聊 chat",
+              "value": "chat"
+            },
+            {
+              "label": "平静 calm",
+              "value": "calm"
+            }
+          ]
+        },
+        {
+          "key": "rate",
+          "label": "语速",
+          "control": "decimal",
+          "default": 1,
+          "description": "1 = 正常。范围 0.5 ~ 2.0，会换算成 SSML 的百分比。"
+        },
+        {
+          "key": "outputFormat",
+          "label": "音频格式",
+          "control": "select",
+          "default": "audio-24khz-48kbitrate-mono-mp3",
+          "description": "MP3 体积小、兼容性最好；WAV 便于后续处理。",
+          "options": [
+            {
+              "label": "MP3 24kHz 48kbps",
+              "value": "audio-24khz-48kbitrate-mono-mp3"
+            },
+            {
+              "label": "MP3 48kHz 96kbps",
+              "value": "audio-48khz-96kbitrate-mono-mp3"
+            },
+            {
+              "label": "WAV 24kHz 16bit",
+              "value": "riff-24khz-16bit-mono-pcm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google",
+      "providerId": "local.manggo.cloud-tts.google",
+      "kind": "speech",
+      "displayName": "Google Cloud 语音",
+      "icon": "google.svg",
+      "entry": "ttsGoogle",
+      "validate": "validateGoogle",
+      "permissions": [
+        "network"
+      ],
+      "language": {
+        "auto": "auto",
+        "zh_Hans": "zh-Hans",
+        "zh_Hant": "zh-Hant",
+        "en_US": "en-US",
+        "ja_JP": "ja-JP",
+        "ko_KR": "ko-KR",
+        "de_DE": "de-DE",
+        "fr_FR": "fr-FR",
+        "es_ES": "es-ES",
+        "it_IT": "it-IT",
+        "pt_BR": "pt-BR",
+        "pt_PT": "pt-PT",
+        "ru_RU": "ru-RU",
+        "vi_VN": "vi-VN",
+        "id_ID": "id-ID",
+        "en_HK": "en-HK",
+        "en_IL": "en-IL",
+        "en_MY": "en-MY",
+        "es_BR": "es-BR",
+        "es_GQ": "es-GQ",
+        "fr_CA": "fr-CA",
+        "hi_IN": "hi-IN",
+        "it_CH": "it-CH",
+        "ar_Arab": "ar-Arab",
+        "th_TH": "th-TH",
+        "tr_TR": "tr-TR"
+      },
+      "config": [
+        {
+          "key": "language",
+          "label": "语言",
+          "control": "select",
+          "default": "auto",
+          "description": "朗读使用的语言（Google 当前映射了 25 种）。未列出的语言可在「音色」里直接填对应音色名。",
+          "options": [
+            {
+              "label": "自动（跟随 Manggo / 文本识别）",
+              "value": "auto"
+            },
+            {
+              "label": "简体中文（zh-Hans）",
+              "value": "zh-Hans"
+            },
+            {
+              "label": "繁体中文（zh-Hant）",
+              "value": "zh-Hant"
+            },
+            {
+              "label": "英语（en-US）",
+              "value": "en-US"
+            },
+            {
+              "label": "日语（ja-JP）",
+              "value": "ja-JP"
+            },
+            {
+              "label": "韩语（ko-KR）",
+              "value": "ko-KR"
+            },
+            {
+              "label": "德语（de-DE）",
+              "value": "de-DE"
+            },
+            {
+              "label": "法语（fr-FR）",
+              "value": "fr-FR"
+            },
+            {
+              "label": "西班牙语（es-ES）",
+              "value": "es-ES"
+            },
+            {
+              "label": "意大利语（it-IT）",
+              "value": "it-IT"
+            },
+            {
+              "label": "葡萄牙语（巴西）（pt-BR）",
+              "value": "pt-BR"
+            },
+            {
+              "label": "葡萄牙语（葡萄牙）（pt-PT）",
+              "value": "pt-PT"
+            },
+            {
+              "label": "俄语（ru-RU）",
+              "value": "ru-RU"
+            },
+            {
+              "label": "越南语（vi-VN）",
+              "value": "vi-VN"
+            },
+            {
+              "label": "印度尼西亚语（id-ID）",
+              "value": "id-ID"
+            },
+            {
+              "label": "en-HK（en-HK）",
+              "value": "en-HK"
+            },
+            {
+              "label": "en-IL（en-IL）",
+              "value": "en-IL"
+            },
+            {
+              "label": "en-MY（en-MY）",
+              "value": "en-MY"
+            },
+            {
+              "label": "es-BR（es-BR）",
+              "value": "es-BR"
+            },
+            {
+              "label": "es-GQ（es-GQ）",
+              "value": "es-GQ"
+            },
+            {
+              "label": "fr-CA（fr-CA）",
+              "value": "fr-CA"
+            },
+            {
+              "label": "印地语（hi-IN）",
+              "value": "hi-IN"
+            },
+            {
+              "label": "it-CH（it-CH）",
+              "value": "it-CH"
+            },
+            {
+              "label": "阿拉伯语（ar-Arab）",
+              "value": "ar-Arab"
+            },
+            {
+              "label": "泰语（th-TH）",
+              "value": "th-TH"
+            },
+            {
+              "label": "土耳其语（tr-TR）",
+              "value": "tr-TR"
+            }
+          ]
+        },
+        {
+          "key": "apiKey",
+          "label": "API 密钥",
+          "control": "password",
+          "required": true,
+          "secret": true,
+          "placeholder": "Google Cloud Console → API 和服务 → 凭据",
+          "description": "在 Google Cloud 启用「Cloud Text-to-Speech API」后创建 API 密钥。"
+        },
+        {
+          "key": "voice",
+          "label": "音色",
+          "control": "text",
+          "editable": true,
+          "default": "",
+          "placeholder": "留空 = 按语言自动选择",
+          "description": "留空按语言自动选择。也可填完整音色名，如 cmn-CN-Wavenet-A"
+        },
+        {
+          "key": "speakingRate",
+          "label": "语速",
+          "control": "decimal",
+          "default": 1,
+          "description": "1 = 正常。官方允许范围 0.25 ~ 2.0（超出会被服务端拒绝）。"
+        },
+        {
+          "key": "pitch",
+          "label": "音调",
+          "control": "decimal",
+          "default": 0,
+          "description": "单位半音，0 = 原调。范围 -20 ~ 20。"
+        },
+        {
+          "key": "audioEncoding",
+          "label": "音频格式",
+          "control": "select",
+          "default": "MP3",
+          "description": "MP3 适合直接播放；LINEAR16 为 WAV；文本较长时只有 MP3 支持自动拼接",
+          "options": [
+            {
+              "label": "MP3",
+              "value": "MP3"
+            },
+            {
+              "label": "OGG Opus",
+              "value": "OGG_OPUS"
+            },
+            {
+              "label": "WAV (LINEAR16)",
+              "value": "LINEAR16"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edge",
+      "providerId": "local.manggo.cloud-tts.edge",
+      "kind": "speech",
+      "displayName": "Edge 在线语音（免密钥）",
+      "icon": "edge.svg",
+      "entry": "ttsEdge",
+      "validate": "validateEdge",
+      "permissions": [
+        "network"
+      ],
       "language": {
         "auto": "auto",
         "zh_Hans": "zh-Hans",
@@ -112,469 +601,385 @@
       },
       "config": [
         {
-          "key": "autoLanguage",
-          "label": "未指定语言时使用",
+          "key": "language",
+          "label": "语言",
           "control": "select",
           "default": "auto",
-          "description": "Manggo 没有传入语言时（例如划词快捷键朗读）使用。选「自动判断」时按文字粗略推测，无法区分共用同一书写系统的语言。",
+          "description": "朗读使用的语言。Manggo 共支持 187 种语言，Edge 覆盖其中 82 种语区（列表已过滤）。选「自动」时按 Manggo 传入的语言或文本内容推测。",
           "options": [
             {
-              "label": "自动判断",
+              "label": "自动（跟随 Manggo / 文本识别）",
               "value": "auto"
             },
             {
-              "label": "简体中文",
+              "label": "简体中文（zh-Hans）",
               "value": "zh-Hans"
             },
             {
-              "label": "繁体中文",
+              "label": "繁体中文（zh-Hant）",
               "value": "zh-Hant"
             },
             {
-              "label": "英语",
+              "label": "英语（en-US）",
               "value": "en-US"
             },
             {
-              "label": "日语",
+              "label": "日语（ja-JP）",
               "value": "ja-JP"
             },
             {
-              "label": "韩语",
+              "label": "韩语（ko-KR）",
               "value": "ko-KR"
             },
             {
-              "label": "德语",
+              "label": "德语（de-DE）",
               "value": "de-DE"
             },
             {
-              "label": "法语",
+              "label": "法语（fr-FR）",
               "value": "fr-FR"
             },
             {
-              "label": "西班牙语",
+              "label": "西班牙语（es-ES）",
               "value": "es-ES"
             },
             {
-              "label": "意大利语",
+              "label": "意大利语（it-IT）",
               "value": "it-IT"
             },
             {
-              "label": "葡萄牙语（巴西）",
+              "label": "葡萄牙语（巴西）（pt-BR）",
               "value": "pt-BR"
             },
             {
-              "label": "葡萄牙语（葡萄牙）",
+              "label": "葡萄牙语（葡萄牙）（pt-PT）",
               "value": "pt-PT"
             },
             {
-              "label": "俄语",
+              "label": "俄语（ru-RU）",
               "value": "ru-RU"
             },
             {
-              "label": "乌克兰语",
+              "label": "乌克兰语（uk-UA）",
               "value": "uk-UA"
             },
             {
-              "label": "越南语",
+              "label": "越南语（vi-VN）",
               "value": "vi-VN"
             },
             {
-              "label": "印度尼西亚语",
+              "label": "印度尼西亚语（id-ID）",
               "value": "id-ID"
             },
             {
-              "label": "南非荷兰语",
+              "label": "南非荷兰语（af-ZA）",
               "value": "af-ZA"
             },
             {
-              "label": "加泰罗尼亚语",
+              "label": "加泰罗尼亚语（ca-ES）",
               "value": "ca-ES"
             },
             {
-              "label": "en-HK",
+              "label": "en-HK（en-HK）",
               "value": "en-HK"
             },
             {
-              "label": "en-IL",
+              "label": "en-IL（en-IL）",
               "value": "en-IL"
             },
             {
-              "label": "en-MY",
+              "label": "en-MY（en-MY）",
               "value": "en-MY"
             },
             {
-              "label": "es-BR",
+              "label": "es-BR（es-BR）",
               "value": "es-BR"
             },
             {
-              "label": "es-GQ",
+              "label": "es-GQ（es-GQ）",
               "value": "es-GQ"
             },
             {
-              "label": "fr-CA",
+              "label": "fr-CA（fr-CA）",
               "value": "fr-CA"
             },
             {
-              "label": "加利西亚语",
+              "label": "加利西亚语（gl-ES）",
               "value": "gl-ES"
             },
             {
-              "label": "古吉拉特语",
+              "label": "古吉拉特语（gu-IN）",
               "value": "gu-IN"
             },
             {
-              "label": "印地语",
+              "label": "印地语（hi-IN）",
               "value": "hi-IN"
             },
             {
-              "label": "it-CH",
+              "label": "it-CH（it-CH）",
               "value": "it-CH"
             },
             {
-              "label": "卡纳达语",
+              "label": "卡纳达语（kn-IN）",
               "value": "kn-IN"
             },
             {
-              "label": "马拉雅拉姆语",
+              "label": "马拉雅拉姆语（ml-IN）",
               "value": "ml-IN"
             },
             {
-              "label": "马拉地语",
+              "label": "马拉地语（mr-IN）",
               "value": "mr-IN"
             },
             {
-              "label": "泰米尔语",
+              "label": "泰米尔语（ta-IN）",
               "value": "ta-IN"
             },
             {
-              "label": "泰卢固语",
+              "label": "泰卢固语（te-IN）",
               "value": "te-IN"
             },
             {
-              "label": "祖鲁语",
+              "label": "祖鲁语（zu-ZA）",
               "value": "zu-ZA"
             },
             {
-              "label": "阿姆哈拉语",
+              "label": "阿姆哈拉语（am-ET）",
               "value": "am-ET"
             },
             {
-              "label": "阿拉伯语",
+              "label": "阿拉伯语（ar-Arab）",
               "value": "ar-Arab"
             },
             {
-              "label": "阿塞拜疆语",
+              "label": "阿塞拜疆语（az-AZ）",
               "value": "az-AZ"
             },
             {
-              "label": "保加利亚语",
+              "label": "保加利亚语（bg-BG）",
               "value": "bg-BG"
             },
             {
-              "label": "孟加拉语",
+              "label": "孟加拉语（bn-BD）",
               "value": "bn-BD"
             },
             {
-              "label": "波斯尼亚语",
+              "label": "波斯尼亚语（bs-BA）",
               "value": "bs-BA"
             },
             {
-              "label": "捷克语",
+              "label": "捷克语（cs-CZ）",
               "value": "cs-CZ"
             },
             {
-              "label": "威尔士语",
+              "label": "威尔士语（cy-GB）",
               "value": "cy-GB"
             },
             {
-              "label": "丹麦语",
+              "label": "丹麦语（da-DK）",
               "value": "da-DK"
             },
             {
-              "label": "希腊语",
+              "label": "希腊语（el-GR）",
               "value": "el-GR"
             },
             {
-              "label": "爱沙尼亚语",
+              "label": "爱沙尼亚语（et-EE）",
               "value": "et-EE"
             },
             {
-              "label": "波斯语",
+              "label": "波斯语（fa-IR）",
               "value": "fa-IR"
             },
             {
-              "label": "芬兰语",
+              "label": "芬兰语（fi-FI）",
               "value": "fi-FI"
             },
             {
-              "label": "爱尔兰语",
+              "label": "爱尔兰语（ga-IE）",
               "value": "ga-IE"
             },
             {
-              "label": "希伯来语",
+              "label": "希伯来语（he-IL）",
               "value": "he-IL"
             },
             {
-              "label": "克罗地亚语",
+              "label": "克罗地亚语（hr-HR）",
               "value": "hr-HR"
             },
             {
-              "label": "匈牙利语",
+              "label": "匈牙利语（hu-HU）",
               "value": "hu-HU"
             },
             {
-              "label": "冰岛语",
+              "label": "冰岛语（is-IS）",
               "value": "is-IS"
             },
             {
-              "label": "爪哇语",
+              "label": "爪哇语（jv-ID）",
               "value": "jv-ID"
             },
             {
-              "label": "格鲁吉亚语",
+              "label": "格鲁吉亚语（ka-GE）",
               "value": "ka-GE"
             },
             {
-              "label": "哈萨克语",
+              "label": "哈萨克语（kk-KZ）",
               "value": "kk-KZ"
             },
             {
-              "label": "高棉语",
+              "label": "高棉语（km-KH）",
               "value": "km-KH"
             },
             {
-              "label": "老挝语",
+              "label": "老挝语（lo-LA）",
               "value": "lo-LA"
             },
             {
-              "label": "立陶宛语",
+              "label": "立陶宛语（lt-LT）",
               "value": "lt-LT"
             },
             {
-              "label": "拉脱维亚语",
+              "label": "拉脱维亚语（lv-LV）",
               "value": "lv-LV"
             },
             {
-              "label": "马其顿语",
+              "label": "马其顿语（mk-MK）",
               "value": "mk-MK"
             },
             {
-              "label": "蒙古语",
+              "label": "蒙古语（mn-Cyrl）",
               "value": "mn-Cyrl"
             },
             {
-              "label": "马来语",
+              "label": "马来语（ms-MY）",
               "value": "ms-MY"
             },
             {
-              "label": "马耳他语",
+              "label": "马耳他语（mt-MT）",
               "value": "mt-MT"
             },
             {
-              "label": "缅甸语",
+              "label": "缅甸语（my-MM）",
               "value": "my-MM"
             },
             {
-              "label": "尼泊尔语",
+              "label": "尼泊尔语（ne-NP）",
               "value": "ne-NP"
             },
             {
-              "label": "荷兰语",
+              "label": "荷兰语（nl-NL）",
               "value": "nl-NL"
             },
             {
-              "label": "书面挪威语",
+              "label": "书面挪威语（nb-NO）",
               "value": "nb-NO"
             },
             {
-              "label": "波兰语",
+              "label": "波兰语（pl-PL）",
               "value": "pl-PL"
             },
             {
-              "label": "普什图语",
+              "label": "普什图语（ps-AF）",
               "value": "ps-AF"
             },
             {
-              "label": "罗马尼亚语",
+              "label": "罗马尼亚语（ro-RO）",
               "value": "ro-RO"
             },
             {
-              "label": "僧伽罗语",
+              "label": "僧伽罗语（si-LK）",
               "value": "si-LK"
             },
             {
-              "label": "斯洛伐克语",
+              "label": "斯洛伐克语（sk-SK）",
               "value": "sk-SK"
             },
             {
-              "label": "斯洛文尼亚语",
+              "label": "斯洛文尼亚语（sl-SI）",
               "value": "sl-SI"
             },
             {
-              "label": "索马里语",
+              "label": "索马里语（so-SO）",
               "value": "so-SO"
             },
             {
-              "label": "阿尔巴尼亚语",
+              "label": "阿尔巴尼亚语（sq-AL）",
               "value": "sq-AL"
             },
             {
-              "label": "塞尔维亚语",
+              "label": "塞尔维亚语（sr-Cyrl）",
               "value": "sr-Cyrl"
             },
             {
-              "label": "巽他语",
+              "label": "巽他语（su-ID）",
               "value": "su-ID"
             },
             {
-              "label": "瑞典语",
+              "label": "瑞典语（sv-SE）",
               "value": "sv-SE"
             },
             {
-              "label": "斯瓦希里语",
+              "label": "斯瓦希里语（sw-TZ）",
               "value": "sw-TZ"
             },
             {
-              "label": "泰语",
+              "label": "泰语（th-TH）",
               "value": "th-TH"
             },
             {
-              "label": "土耳其语",
+              "label": "土耳其语（tr-TR）",
               "value": "tr-TR"
             },
             {
-              "label": "乌尔都语",
+              "label": "乌尔都语（ur-PK）",
               "value": "ur-PK"
             },
             {
-              "label": "乌兹别克语",
+              "label": "乌兹别克语（uz-UZ）",
               "value": "uz-UZ"
             }
           ]
         },
         {
           "key": "voice",
-          "label": "发音人",
+          "label": "音色",
           "control": "text",
+          "editable": true,
           "default": "",
-          "description": "留空则按语言自动选择默认音色。也可填完整音色名（如 zh-CN-YunxiNeural）或只填音色（如 YunxiNeural）；与当前语言不匹配时会被忽略。"
+          "placeholder": "留空 = 按语言自动选择",
+          "description": "留空时按文本语言自动挑选。也可填具体音色，例如 zh-CN-XiaoxiaoNeural、zh-CN-YunxiNeural、id-ID-GadisNeural。"
         },
         {
           "key": "rate",
           "label": "语速",
-          "control": "select",
-          "default": 0,
-          "options": [
-            {
-              "label": "-50%",
-              "value": -50
-            },
-            {
-              "label": "-25%",
-              "value": -25
-            },
-            {
-              "label": "-10%",
-              "value": -10
-            },
-            {
-              "label": "默认（0%）",
-              "value": 0
-            },
-            {
-              "label": "+10%",
-              "value": 10
-            },
-            {
-              "label": "+25%",
-              "value": 25
-            },
-            {
-              "label": "+50%",
-              "value": 50
-            }
-          ]
+          "control": "decimal",
+          "default": 1,
+          "description": "1 = 正常。范围 0.5 ~ 2.0。"
         },
         {
           "key": "pitch",
           "label": "音调",
-          "control": "select",
+          "control": "decimal",
           "default": 0,
-          "options": [
-            {
-              "label": "-50 Hz",
-              "value": -50
-            },
-            {
-              "label": "-25 Hz",
-              "value": -25
-            },
-            {
-              "label": "-10 Hz",
-              "value": -10
-            },
-            {
-              "label": "默认（0 Hz）",
-              "value": 0
-            },
-            {
-              "label": "+10 Hz",
-              "value": 10
-            },
-            {
-              "label": "+25 Hz",
-              "value": 25
-            },
-            {
-              "label": "+50 Hz",
-              "value": 50
-            }
-          ]
+          "description": "单位赫兹，0 = 原调。范围 -50 ~ 50。"
         },
         {
           "key": "volume",
           "label": "音量",
-          "control": "select",
+          "control": "decimal",
           "default": 0,
-          "options": [
-            {
-              "label": "-50%",
-              "value": -50
-            },
-            {
-              "label": "-25%",
-              "value": -25
-            },
-            {
-              "label": "-10%",
-              "value": -10
-            },
-            {
-              "label": "默认（0%）",
-              "value": 0
-            },
-            {
-              "label": "+10%",
-              "value": 10
-            },
-            {
-              "label": "+25%",
-              "value": 25
-            },
-            {
-              "label": "+50%",
-              "value": 50
-            }
-          ]
+          "description": "单位百分比，0 = 原音量。范围 -50 ~ 50。"
         },
         {
           "key": "outputFormat",
-          "label": "MP3 音质",
+          "label": "音质",
           "control": "select",
           "default": "audio-24khz-48kbitrate-mono-mp3",
+          "description": "音质越高音质越好、体积越大。长文本会自动分片后拼接。",
           "options": [
             {
-              "label": "24 kHz / 48 kbps",
+              "label": "24 kHz / 48 kbps（默认）",
               "value": "audio-24khz-48kbitrate-mono-mp3"
             },
             {
