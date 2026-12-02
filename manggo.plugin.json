@@ -3,8 +3,10 @@
   "id": "local.manggo.cloud-tts",
   "name": "云端语音合成（Azure / Google / Edge）",
   "version": "2.1.2",
+  "homepage": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/tree/feat/cloud-tts",
+  "updateUrl": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/latest/download/updates.json",
   "description": "Azure / Google / Edge 云端语音合成：长文本自动按句分片、429/5xx 重试、错误按类型提示，支持语速、音调、音量与多种输出格式。Edge 部分与独立版本实现一致。",
-  "author": "local",
+  "author": "Little-Rey",
   "permissions": [
     "network"
   ],

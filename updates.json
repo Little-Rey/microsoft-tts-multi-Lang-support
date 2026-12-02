@@ -1,0 +1,13 @@
+{
+  "id": "local.manggo.cloud-tts",
+  "versions": [
+    {
+      "version": "2.1.2",
+      "url": "https://github.com/Little-Rey/microsoft-tts-multi-Lang-support/releases/download/v2.1.2/manggo-cloud-tts.mplugin",
+      "sha256": "6ecbd9d4c12ecfd8e6fc00188cc68ecf0c7391702fb069a23f24e05962037e35",
+      "requires": {
+        "minAppVersion": "1.3.10"
+      }
+    }
+  ]
+}
